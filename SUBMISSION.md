@@ -22,7 +22,7 @@
 ## Submission Pitch (Copy-Paste into Superteam Earn)
 
 **One-Line Pitch:**  
-A 100% deterministic, zero-LLM CoinGecko Onchain preflight agent (CLI + MCP + Solana Blinks v2.2) that protects autonomous Solana trading agents from long-tail rug pulls, zero-sell honeypots, wash-traded pools, and >2% AMM slippage traps before execution.
+A 100% deterministic, zero-LLM CoinGecko Onchain preflight agent (CLI + MCP + Solana Blinks v2.2) that protects autonomous Solana trading agents from long-tail rug pulls, zero-sell honeypots, wash-traded pools, and >2% AMM slippage traps before execution. *(Note: Live demo is hosted on Render Free Tier — first request after idle may take ~30s to wake up.)*
 
 **Problem Solved:**  
 CoinGecko indexes 51M+ onchain tokens and thousands of newly launched Solana pools every day. While AI agents can easily trigger swaps, LLM heuristics hallucinate pool math and routinely get wrecked on shallow long-tail pools (<$10k reserve), sell-locked honeypots, and inflated FDV/liquidity ratios.

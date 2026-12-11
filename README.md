@@ -39,7 +39,9 @@ export COINGECKO_API_TIER="pro"
 ```
 
 ## One-Click Deployment (Render / Docker)
-- **Render Blueprint:** Includes [`render.yaml`](./render.yaml) (`healthCheckPath: /api/health`, automatic `$PORT` and `0.0.0.0` binding).
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AhaWissenschaft/longtail-solana-sentinel)
+
+- **Render Blueprint:** Includes [`render.yaml`](./render.yaml) (`healthCheckPath: /api/health`, automatic `$PORT` and `0.0.0.0` binding, Free Plan `$0`). *(Note: Free tier sleeps after idle; first request may take ~30s to wake up.)*
 - **Docker:**
   ```bash
   docker build -t syntra-sentinel .

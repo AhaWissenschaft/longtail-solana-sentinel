@@ -31,31 +31,75 @@ DASHBOARD_HTML = """<!doctype html>
 <title>SyntraSentinel — Autonomous Long-Tail Solana Risk Agent</title>
 <style>
 body{margin:0;background:#090f1c;color:#e5eefb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px;line-height:1.5}
-.wrap{max-width:1080px;margin:0 auto}
+.wrap{max-width:1120px;margin:0 auto}
 h1{margin:0 0 6px;font-size:1.7rem;color:#14f195}
-.sub{color:#9db2ce;margin:0 0 20px;font-size:.95rem}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.sub{color:#9db2ce;margin:0 0 18px;font-size:.95rem}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
 select,input,button{background:#121e33;color:#e5eefb;border:1px solid #263a5c;border-radius:8px;padding:9px 12px;font-size:.92rem}
 button{background:#14f195;color:#08121f;font-weight:700;cursor:pointer;border:none}
+button.sec{background:#1a2b49;color:#e5eefb;border:1px solid #2d4672}
 button:hover{filter:brightness(1.06)}
-table{width:100%;border-collapse:collapse;background:#101a2d;border-radius:12px;overflow:hidden;font-size:.88rem}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:#101a2d;border-radius:12px;overflow:hidden;font-size:.86rem}
 th,td{padding:10px 12px;border-bottom:1px solid #1d2d4a;text-align:left}
 th{background:#15233c;color:#9db2ce;font-weight:600}
-.b{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:.78rem}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#152540}
+.b{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:.76rem}
 .GO{background:#0f3a2b;color:#14f195}.WARN{background:#3d2f0e;color:#f5c451}.BLOCK{background:#421520;color:#ff6b81}
-.mono{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;color:#8ea7c7}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:#8ea7c7;word-break:break-word}
+.card{background:#101a2d;border:1px solid #1f3356;border-radius:12px;padding:16px}
+.card h3{margin:0 0 8px;color:#14f195;font-size:1.05rem}
+pre{background:#090f1c;border:1px solid #1d2d4a;border-radius:8px;padding:10px;overflow:auto;max-height:260px;font-size:.76rem;color:#b8d0ee}
 </style></head><body><div class="wrap">
 <h1>SyntraSentinel · Solana Long-Tail Risk Preflight Agent</h1>
-<p class="sub">Zero-LLM deterministic rug, honeypot, liquidity &amp; AMM slippage preflight powered by CoinGecko Onchain API · Solana Actions (Blinks) · MCP</p>
+<p class="sub">Zero-LLM deterministic rug, honeypot, liquidity &amp; AMM slippage preflight powered by CoinGecko Onchain API · Solana Actions (Blinks v2.2) · MCP</p>
 <div class="bar">
   <select id="mode"><option value="trending">Trending Solana Pools</option><option value="new">New Long-Tail Solana Pools</option></select>
-  <input id="trade" type="number" value="250" min="1" step="50" style="width:120px" title="Trade USD">
-  <button onclick="loadScan()">Scan Live CoinGecko Pools</button>
+  <input id="trade" type="number" value="250" min="1" step="50" style="width:110px" title="Trade USD">
+  <button id="btn-scan" type="button">Scan Live CoinGecko Pools</button>
+  <input id="pool-input" type="text" placeholder="Inspect Solana Pool Base58 Address..." style="flex:1;min-width:240px">
+  <button id="btn-inspect" class="sec" type="button">Inspect Blink</button>
   <span id="status" class="mono"></span>
 </div>
-<table><thead><tr><th>Verdict</th><th>Risk</th><th>Pool</th><th>Reserve USD</th><th>Vol 24h</th><th>Impact (bps)</th><th>Max Safe Trade</th><th>Flags</th></tr></thead>
-<tbody id="rows"><tr><td colspan="8" class="mono">Click "Scan Live CoinGecko Pools" to run deterministic preflight...</td></tr></tbody></table>
+<div class="grid">
+  <table><thead><tr><th>Verdict</th><th>Risk</th><th>Pool</th><th>Reserve USD</th><th>Vol 24h</th><th>Impact</th><th>Max Safe</th><th>Flags</th></tr></thead>
+  <tbody id="rows"><tr><td colspan="8" class="mono">Click "Scan Live CoinGecko Pools" to run deterministic preflight...</td></tr></tbody></table>
+  <div class="card">
+    <h3>Solana Action (Blink v2.2) Inspector</h3>
+    <div id="blink-title" style="font-weight:700;margin-bottom:6px">Click any pool row to inspect its live Blink...</div>
+    <div id="blink-desc" class="mono" style="margin-bottom:10px"></div>
+    <div class="bar" style="margin-bottom:10px">
+      <button id="btn-sim" class="sec" type="button" disabled>POST /api/actions/audit</button>
+      <a href="/actions.json" target="_blank" class="mono">/actions.json</a>
+    </div>
+    <pre id="blink-json">{}</pre>
+  </div>
+</div>
 </div><script>
+let activePool = "";
+function el(tag, cls, txt){ const n = document.createElement(tag); if(cls) n.className = cls; if(txt !== undefined) n.textContent = txt; return n; }
+async function inspectPool(addr){
+  if(!addr) return;
+  activePool = addr;
+  document.getElementById('pool-input').value = addr;
+  const trade = document.getElementById('trade').value || 250;
+  const r = await fetch(`/api/actions/audit?pool=${encodeURIComponent(addr)}&trade_usd=${encodeURIComponent(trade)}`);
+  const d = await r.json();
+  document.getElementById('blink-title').textContent = d.title || d.error || 'Blink loaded';
+  document.getElementById('blink-desc').textContent = d.description || '';
+  document.getElementById('blink-json').textContent = JSON.stringify(d, null, 2);
+  document.getElementById('btn-sim').disabled = !addr || !!d.error;
+}
+async function simulateBlinkPost(){
+  if(!activePool) return;
+  const trade = document.getElementById('trade').value || 250;
+  const r = await fetch(`/api/actions/audit?pool=${encodeURIComponent(activePool)}&trade_usd=${encodeURIComponent(trade)}`, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({account:'9q6jxacknUEoQvHRYKsZymvtCQLgpj8sZ9z1uTQbHWg8'})
+  });
+  const d = await r.json();
+  document.getElementById('blink-json').textContent = JSON.stringify(d, null, 2);
+}
 async function loadScan(){
   const mode=document.getElementById('mode').value, trade=document.getElementById('trade').value||250;
   document.getElementById('status').textContent='Scanning CoinGecko Solana pools...';
@@ -63,13 +107,25 @@ async function loadScan(){
   const d=await r.json();
   document.getElementById('status').textContent=`Source: ${d.data_source||'coingecko'} | GO:${d.verdict_counts?.GO||0} WARN:${d.verdict_counts?.WARN||0} BLOCK:${d.verdict_counts?.BLOCK||0}`;
   const tb=document.getElementById('rows'); tb.innerHTML='';
-  for(const p of (d.pools||[])){
-    const tr=document.createElement('tr');
-    const flags=(p.flags||[]).map(f=>f.code).join(', ')||'CLEAN';
-    tr.innerHTML=`<td><span class="b ${p.verdict}">${p.verdict}</span></td><td>${p.risk_score}/100</td><td><strong>${p.name}</strong><div class="mono">${p.pool_address.slice(0,8)}...</div></td><td>$${Number(p.metrics.reserve_usd).toLocaleString()}</td><td>$${Number(p.metrics.volume_24h_usd).toLocaleString()}</td><td>${p.estimated_price_impact_bps}</td><td>$${Number(p.max_safe_trade_usd).toLocaleString()}</td><td class="mono">${flags}</td>`;
+  const pools = d.pools || [];
+  for(const p of pools){
+    const tr=document.createElement('tr'); tr.className='clickable';
+    tr.addEventListener('click', ()=>inspectPool(p.pool_address));
+    const tdV=el('td'); tdV.appendChild(el('span', 'b '+p.verdict, p.verdict)); tr.appendChild(tdV);
+    tr.appendChild(el('td', '', p.risk_score+'/100'));
+    const tdP=el('td'); tdP.appendChild(el('strong', '', p.name)); tdP.appendChild(el('div', 'mono', p.pool_address.slice(0,8)+'...')); tr.appendChild(tdP);
+    tr.appendChild(el('td', '', '$'+Number(p.metrics.reserve_usd).toLocaleString()));
+    tr.appendChild(el('td', '', '$'+Number(p.metrics.volume_24h_usd).toLocaleString()));
+    tr.appendChild(el('td', '', p.estimated_price_impact_bps+' bps'));
+    tr.appendChild(el('td', '', '$'+Number(p.max_safe_trade_usd).toLocaleString()));
+    tr.appendChild(el('td', 'mono', (p.flags||[]).map(f=>f.code).join(', ')||'CLEAN'));
     tb.appendChild(tr);
   }
+  if(pools.length && !activePool){ inspectPool(pools[0].pool_address); }
 }
+document.getElementById('btn-scan').addEventListener('click', loadScan);
+document.getElementById('btn-inspect').addEventListener('click', ()=>inspectPool(document.getElementById('pool-input').value.trim()));
+document.getElementById('btn-sim').addEventListener('click', simulateBlinkPost);
 loadScan();
 </script></body></html>"""
 
