@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -38,10 +40,16 @@ class CoinGeckoSolanaClient:
         *,
         is_pro: bool = False,
         timeout: float = 15.0,
+        cache_ttl: float = 45.0,
+        stale_ttl: float = 900.0,
     ) -> None:
         self.api_key = (api_key if api_key is not None else os.environ.get("COINGECKO_API_KEY", "")).strip()
         self.is_pro = is_pro or os.environ.get("COINGECKO_API_TIER", "").lower() in ("pro", "analyst")
         self.timeout = float(timeout)
+        self.cache_ttl = max(0.0, float(cache_ttl))
+        self.stale_ttl = max(self.cache_ttl, float(stale_ttl))
+        self._cache_lock = threading.Lock()
+        self._cache: dict[str, tuple[float, dict[str, Any]]] = {}
 
     @property
     def base_url(self) -> str:
@@ -69,23 +77,64 @@ class CoinGeckoSolanaClient:
             headers[key_header] = self.api_key
         return headers
 
+    def _fetch_url_json(self, url: str, headers: dict[str, str]) -> dict[str, Any]:
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            raw = resp.read().decode("utf-8", "replace")
+            return json.loads(raw)
+
     def _get_json(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         qs = ""
         if params:
             filtered = {k: v for k, v in params.items() if v is not None}
             if filtered:
                 qs = "?" + urllib.parse.urlencode(filtered)
-        url = f"{self.base_url}/{path.lstrip('/')}{qs}"
-        req = urllib.request.Request(url, headers=self._headers(), method="GET")
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                raw = resp.read().decode("utf-8", "replace")
-                return json.loads(raw)
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", "replace")[:200] if hasattr(exc, "read") else ""
-            raise RuntimeError(f"CoinGecko/GeckoTerminal HTTP {exc.code}: {detail}") from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(f"CoinGecko/GeckoTerminal network error: {exc.reason}") from exc
+        rel_path = f"{path.lstrip('/')}{qs}"
+        cache_key = f"{self.base_url}/{rel_path}"
+        now = time.monotonic()
+
+        if self.cache_ttl > 0:
+            with self._cache_lock:
+                cached = self._cache.get(cache_key)
+                if cached and (now - cached[0]) < self.cache_ttl:
+                    return cached[1]
+
+        bases = [self.base_url]
+        if not self.api_key and self.base_url == GECKOTERMINAL_BASE:
+            bases.append(COINGECKO_DEMO_ONCHAIN_BASE)
+
+        last_error: Exception | None = None
+        for idx, base in enumerate(bases):
+            url = f"{base}/{rel_path}"
+            headers = self._headers()
+            if base == COINGECKO_DEMO_ONCHAIN_BASE and not self.api_key:
+                headers["Accept"] = "application/json"
+            try:
+                payload = self._fetch_url_json(url, headers)
+                if self.cache_ttl > 0:
+                    with self._cache_lock:
+                        self._cache[cache_key] = (time.monotonic(), payload)
+                return payload
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", "replace")[:200] if hasattr(exc, "read") else ""
+                last_error = RuntimeError(f"CoinGecko/GeckoTerminal HTTP {exc.code}: {detail}")
+                if exc.code in (429, 500, 502, 503, 504) and idx + 1 < len(bases):
+                    continue
+                break
+            except urllib.error.URLError as exc:
+                last_error = RuntimeError(f"CoinGecko/GeckoTerminal network error: {exc.reason}")
+                if idx + 1 < len(bases):
+                    continue
+                break
+
+        if self.cache_ttl > 0:
+            with self._cache_lock:
+                cached = self._cache.get(cache_key)
+                if cached and (time.monotonic() - cached[0]) < self.stale_ttl:
+                    return cached[1]
+
+        assert last_error is not None
+        raise last_error
 
     def fetch_trending_pools(self, *, page: int = 1, limit: int = 20) -> list[dict[str, Any]]:
         page = max(1, min(int(page), 10))

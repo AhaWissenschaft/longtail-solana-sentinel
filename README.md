@@ -2,6 +2,15 @@
 
 **Built for the CoinGecko × Superteam Long Tail Hackathon (Track 3: AI Agents · Dec 2026).**
 
+**Live Deployment (Render):** https://longtail-solana-sentinel.onrender.com
+- **Dashboard & API:** `https://longtail-solana-sentinel.onrender.com/`
+- **Health Check:** `https://longtail-solana-sentinel.onrender.com/api/health`
+- **Live Pool Scan:** `https://longtail-solana-sentinel.onrender.com/api/scan`
+- **Solana Actions Manifest:** `https://longtail-solana-sentinel.onrender.com/actions.json`
+- **Solana Blink Endpoint:** `https://longtail-solana-sentinel.onrender.com/api/actions/audit`
+
+> Hosted on Render Free Tier — first request after 15 minutes of inactivity may take ~30–60s to wake up.
+
 SyntraSentinel is a **100% deterministic, zero-LLM pre-execution safety agent** for long-tail Solana DEX pools. Powered by **CoinGecko Onchain / GeckoTerminal Solana pool data**, it evaluates liquidity depth, constant-product AMM price impact, honeypot buy/sell asymmetry, FDV-to-liquidity distortion, wash-trading ratios, and pool freshness in milliseconds — exposing the exact same engine over **CLI**, **Solana Actions (Blinks v2.2)**, **HTTP/Dashboard**, and **Model Context Protocol (MCP)**.
 
 ## Why It Matters for Long-Tail Solana AI Agents
@@ -41,7 +50,7 @@ export COINGECKO_API_TIER="pro"
 ## One-Click Deployment (Render / Docker)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AhaWissenschaft/longtail-solana-sentinel)
 
-- **Render Blueprint:** Includes [`render.yaml`](./render.yaml) (`healthCheckPath: /api/health`, automatic `$PORT` and `0.0.0.0` binding, Free Plan `$0`). *(Note: Free tier sleeps after idle; first request may take ~30s to wake up.)*
+- **Render Blueprint:** Includes [`render.yaml`](./render.yaml) (`healthCheckPath: /api/health`, automatic `$PORT` and `0.0.0.0` binding, Free Plan `$0`). Live instance: `https://longtail-solana-sentinel.onrender.com`. Hosted on Render Free Tier — first request after 15 minutes of inactivity may take ~30–60s to wake up.
 - **Docker:**
   ```bash
   docker build -t syntra-sentinel .

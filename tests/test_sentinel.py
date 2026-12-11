@@ -281,3 +281,26 @@ def test_cli_scan_with_monkeypatched_client(monkeypatch: pytest.MonkeyPatch, cap
     assert rc == 0
     out = json.loads(capsys.readouterr().out)
     assert out["verdict_counts"] == {"GO": 1, "WARN": 1, "BLOCK": 1}
+
+
+def test_client_429_fallback_and_ttl_cache(monkeypatch: pytest.MonkeyPatch) -> None:
+    import io
+
+    calls: list[str] = []
+    client = CoinGeckoSolanaClient(api_key="", cache_ttl=60.0)
+
+    def fake_fetch(url: str, headers: dict[str, str]) -> dict[str, Any]:
+        calls.append(url)
+        if url.startswith(GECKOTERMINAL_BASE):
+            raise urllib.error.HTTPError(url, 429, "Rate Limit", {}, io.BytesIO(b"rate limit"))
+        return {"data": [_sample_safe_pool()]}
+
+    monkeypatch.setattr(client, "_fetch_url_json", fake_fetch)
+    pools1 = client.fetch_trending_pools(limit=1)
+    pools2 = client.fetch_trending_pools(limit=1)
+    assert len(pools1) == 1
+    assert len(pools2) == 1
+    # First call tried GeckoTerminal (429) then fell back to CoinGecko Onchain; second call hit TTL cache.
+    assert len(calls) == 2
+    assert calls[0].startswith(GECKOTERMINAL_BASE)
+    assert calls[1].startswith(COINGECKO_DEMO_ONCHAIN_BASE)
