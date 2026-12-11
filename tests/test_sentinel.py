@@ -15,6 +15,7 @@ import pytest
 from sentinel.coingecko_client import (
     COINGECKO_DEMO_ONCHAIN_BASE,
     COINGECKO_PRO_ONCHAIN_BASE,
+    DEXSCREENER_API_BASE,
     GECKOTERMINAL_BASE,
     CoinGeckoSolanaClient,
     validate_solana_address,
@@ -304,3 +305,44 @@ def test_client_429_fallback_and_ttl_cache(monkeypatch: pytest.MonkeyPatch) -> N
     assert len(calls) == 2
     assert calls[0].startswith(GECKOTERMINAL_BASE)
     assert calls[1].startswith(COINGECKO_DEMO_ONCHAIN_BASE)
+    assert client.source_label == "geckoterminal-public-v2"
+
+
+def test_client_dexscreener_fallback_when_both_cg_endpoints_429(monkeypatch: pytest.MonkeyPatch) -> None:
+    import io
+
+    client = CoinGeckoSolanaClient(api_key="", cache_ttl=60.0)
+
+    def fake_fetch(url: str, headers: dict[str, str]) -> Any:
+        if url.startswith(GECKOTERMINAL_BASE) or url.startswith(COINGECKO_DEMO_ONCHAIN_BASE):
+            raise urllib.error.HTTPError(url, 429, "Rate Limit", {}, io.BytesIO(b"rate limit"))
+        if url == f"{DEXSCREENER_API_BASE}/token-boosts/top/v1":
+            return [{"chainId": "solana", "tokenAddress": VALID_MINT_ADDR}]
+        if url.startswith(f"{DEXSCREENER_API_BASE}/tokens/v1/solana/"):
+            return [
+                {
+                    "chainId": "solana",
+                    "dexId": "raydium",
+                    "pairAddress": VALID_POOL_ADDR,
+                    "baseToken": {"address": VALID_MINT_ADDR, "symbol": "WSOL"},
+                    "quoteToken": {"address": VALID_MINT_ADDR, "symbol": "USDC"},
+                    "priceUsd": "150.0",
+                    "txns": {"h24": {"buys": 120, "sells": 110}},
+                    "volume": {"h24": 500000.0, "h1": 45000.0},
+                    "priceChange": {"m5": 0.4, "h1": 2.1, "h24": 5.5},
+                    "liquidity": {"usd": 350000.0},
+                    "fdv": 2500000.0,
+                    "marketCap": 2500000.0,
+                    "pairCreatedAt": 1700000000000,
+                }
+            ]
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(client, "_fetch_url_json", fake_fetch)
+    pools = client.fetch_trending_pools(limit=5)
+    assert len(pools) == 1
+    assert client.source_label == "dexscreener-fallback-on-cg-429"
+    ranked = rank_longtail_scan(pools, trade_usd=250.0, now_utc=NOW)
+    assert ranked["returned_count"] == 1
+    assert ranked["pools"][0]["verdict"] == "GO"
+    assert ranked["pools"][0]["name"] == "WSOL / USDC"

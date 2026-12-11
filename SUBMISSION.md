@@ -11,7 +11,7 @@
 - **Hosting Note:** Hosted on Render Free Tier — first request after 15 minutes of inactivity may take ~30–60s to wake up.
 - **Payout Wallet (Solana):** `9q6jxacknUEoQvHRYKsZymvtCQLgpj8sZ9z1uTQbHWg8`
 - **Local Repo Path:** `C:\Users\SirWilliam\.gemini\antigravity\scratch\longtail-solana-sentinel`
-- **Test Status:** `10/10 pytest PASSED` + verified live CoinGecko/GeckoTerminal Solana mainnet scan (`TWO / SOL`, `QEPE / WBTC`, `Punch / SOL`, `MOONCAT / WBTC`, `bob / SOL`).
+- **Test Status:** `11/11 pytest PASSED` + verified live CoinGecko/GeckoTerminal Solana mainnet scan (`TWO / SOL`, `QEPE / WBTC`, `Punch / SOL`, `MOONCAT / WBTC`, `bob / SOL`).
 
 ---
 
