@@ -37,13 +37,11 @@ CoinGecko indexes 51M+ onchain tokens and thousands of newly launched Solana poo
 
 ---
 
-## 1-Step Human Approval to Publish & Submit (Needs User Approval)
-1. Push to public GitHub repo under `AhaWissenschaft`:
-   ```powershell
-   cd C:\Users\SirWilliam\.gemini\antigravity\scratch\longtail-solana-sentinel
-   git init -b main
-   git add .
-   git commit -m "feat: SyntraSentinel CoinGecko Solana long-tail risk preflight agent (CLI + MCP + Blinks)"
-   gh repo create AhaWissenschaft/longtail-solana-sentinel --public --source=. --push
-   ```
-2. Submit the resulting GitHub URL + Solana wallet (`9q6jxacknUEoQvHRYKsZymvtCQLgpj8sZ9z1uTQbHWg8`) on Superteam Earn (**Long Tail Hackathon — AI Agents Track**) before **Dec 15, 2026**.
+## Superteam Earn Submission Kit (Copy-Paste Ready — Track 3: AI Agents)
+
+- **Repository URL:** `https://github.com/AhaWissenschaft/longtail-solana-sentinel`
+- **1-Click Render Blueprint Deploy:** `https://render.com/deploy?repo=https://github.com/AhaWissenschaft/longtail-solana-sentinel` *(Free Plan `$0`, default service URL `https://longtail-solana-sentinel.onrender.com` — note: Free Tier sleeps after 15m idle, first request may take ~30s to wake up)*
+- **Submission Portal:** `https://superteam.fun/earn/hackathon/long-tail` (**Deadline:** December 15, 2026, 23:59 UTC)
+- **Suggested Tags / Skills:** `AI`, `Python`, `Solana`, `Backend`, `APIs`, `MCP`, `Solana Actions`
+- **Demo Video Guide (< 90s):** [`DEMO_SCRIPT_90S.md`](./DEMO_SCRIPT_90S.md)
+- **Payout Wallet (Solana):** `9q6jxacknUEoQvHRYKsZymvtCQLgpj8sZ9z1uTQbHWg8`
