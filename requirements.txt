@@ -1,0 +1,3 @@
+# Zero third-party runtime dependencies (Python stdlib only).
+# Optional test dependency:
+pytest>=8.0.0
