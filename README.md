@@ -2,15 +2,16 @@
 
 **Built for the CoinGecko × Superteam Long Tail Hackathon (Track 3: AI Agents · Dec 2026).**
 
-**Live Deployment (Render):** https://longtail-solana-sentinel.onrender.com
-- **Dashboard & API:** `https://longtail-solana-sentinel.onrender.com/`
-- **Health Check:** `https://longtail-solana-sentinel.onrender.com/api/health`
-- **Live Pool Scan:** `https://longtail-solana-sentinel.onrender.com/api/scan`
-- **Solana Actions Manifest:** `https://longtail-solana-sentinel.onrender.com/actions.json`
-- **Solana Blink Endpoint:** `https://longtail-solana-sentinel.onrender.com/api/actions/audit`
+**Live Deployment (Fly.io Failover · Active):** https://longtail-solana-sentinel.fly.dev
+- **Dashboard & API:** `https://longtail-solana-sentinel.fly.dev/`
+- **Health Check:** `https://longtail-solana-sentinel.fly.dev/api/health`
+- **Live Pool Scan:** `https://longtail-solana-sentinel.fly.dev/api/scan`
+- **Solana Actions Manifest:** `https://longtail-solana-sentinel.fly.dev/actions.json`
+- **Solana Blink Endpoint:** `https://longtail-solana-sentinel.fly.dev/api/actions/audit`
+- *(Legacy Render URL `https://longtail-solana-sentinel.onrender.com` is currently suspended; use the `.fly.dev` live mirror above.)*
 
-> Hosted on Render Free Tier — first request after 15 minutes of inactivity may take ~30–60s to wake up.
-> **Jury / Reviewer Note:** If the Render Free Tier endpoint is temporarily unavailable (`HTTP 503`), you can verify the full live engine locally in 5 seconds with zero API keys (`python -m sentinel.server --port 8742` or `python -m pytest -v`) or watch the 90s demo video in [GitHub Releases](https://github.com/AhaWissenschaft/longtail-solana-sentinel/releases).
+> Hosted on Fly.io Auto-Stop — first request after inactivity wakes up in a few seconds.
+> **Jury / Reviewer Note:** Live endpoints above are active on `https://longtail-solana-sentinel.fly.dev`! You can also verify the full engine locally in 5 seconds with zero API keys (`python -m sentinel.server --port 8742` or `python -m pytest -v`) or watch the 90s demo video in [GitHub Releases](https://github.com/AhaWissenschaft/longtail-solana-sentinel/releases).
 
 SyntraSentinel is a **100% deterministic, zero-LLM pre-execution safety agent** for long-tail Solana DEX pools. Powered by **CoinGecko Onchain / GeckoTerminal Solana pool data**, it evaluates liquidity depth, constant-product AMM price impact, honeypot buy/sell asymmetry, FDV-to-liquidity distortion, wash-trading ratios, and pool freshness in milliseconds — exposing the exact same engine over **CLI**, **Solana Actions (Blinks v2.2)**, **HTTP/Dashboard**, and **Model Context Protocol (MCP)**.
 

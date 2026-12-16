@@ -3,11 +3,11 @@
 - **Event:** CoinGecko × Superteam Long Tail Hackathon (Prize Pool: `$125,000+`, Deadline: **December 15, 2026**, Winners: December 22, 2026)
 - **Target Track:** **Track 3 — AI Agents**
 - **Project Name:** SyntraSentinel — Autonomous Long-Tail Solana Risk & Preflight Agent
-- **Live Demo URL:** https://longtail-solana-sentinel.onrender.com
-  - `/api/health`: `https://longtail-solana-sentinel.onrender.com/api/health`
-  - `/actions.json`: `https://longtail-solana-sentinel.onrender.com/actions.json`
-  - `/api/actions/audit`: `https://longtail-solana-sentinel.onrender.com/api/actions/audit`
-  - `/api/scan`: `https://longtail-solana-sentinel.onrender.com/api/scan`
+- **Live Demo URL (Fly.io Failover · Active):** https://longtail-solana-sentinel.fly.dev *(legacy Render URL `longtail-solana-sentinel.onrender.com` suspended)*
+  - `/api/health`: `https://longtail-solana-sentinel.fly.dev/api/health`
+  - `/actions.json`: `https://longtail-solana-sentinel.fly.dev/actions.json`
+  - `/api/actions/audit`: `https://longtail-solana-sentinel.fly.dev/api/actions/audit`
+  - `/api/scan`: `https://longtail-solana-sentinel.fly.dev/api/scan`
 - **Hosting Note:** Hosted on Render Free Tier — first request after 15 minutes of inactivity may take ~30–60s to wake up.
 - **Payout Wallet (Solana):** `9q6jxacknUEoQvHRYKsZymvtCQLgpj8sZ9z1uTQbHWg8`
 - **Local Repo Path:** `C:\Users\SirWilliam\.gemini\antigravity\scratch\longtail-solana-sentinel`
