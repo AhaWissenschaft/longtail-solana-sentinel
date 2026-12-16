@@ -1,0 +1,20 @@
+# fly.toml app configuration file generated for longtail-solana-sentinel on 2026-12-16T00:26:50Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'longtail-solana-sentinel'
+primary_region = 'iad'
+
+[http_service]
+  auto_start_machines = true
+  auto_stop_machines = true
+  force_https = true
+  internal_port = 8080
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  cpu_kind = 'shared'
+  cpus = 1
+  memory = '256mb'
