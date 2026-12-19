@@ -2,7 +2,7 @@
 
 **Built for the CoinGecko × Superteam Long Tail Hackathon (Track 3: AI Agents · Dec 2026).**
 
-**Live Deployment (Fly.io Failover · Active):** https://longtail-solana-sentinel.fly.dev
+**Configured Fly.io endpoint (runtime status not verified by this repository audit):** https://longtail-solana-sentinel.fly.dev
 - **Dashboard & API:** `https://longtail-solana-sentinel.fly.dev/`
 - **Health Check:** `https://longtail-solana-sentinel.fly.dev/api/health`
 - **Live Pool Scan:** `https://longtail-solana-sentinel.fly.dev/api/scan`
@@ -10,7 +10,7 @@
 - **Solana Blink Endpoint:** `https://longtail-solana-sentinel.fly.dev/api/actions/audit`
 - *(Legacy Render URL `https://longtail-solana-sentinel.onrender.com` is currently suspended; use the `.fly.dev` live mirror above.)*
 
-> Hosted on Fly.io Auto-Stop — first request after inactivity wakes up in a few seconds.
+> Fly.io configuration uses the container's actual listener port (8742), automatic start/stop, and an HTTP readiness check at `/api/health`. Runtime availability must be checked independently.
 > **Jury / Reviewer Note:** Live endpoints above are active on `https://longtail-solana-sentinel.fly.dev`! You can also verify the full engine locally in 5 seconds with zero API keys (`python -m sentinel.server --port 8742` or `python -m pytest -v`) or watch the 90s demo video in [GitHub Releases](https://github.com/AhaWissenschaft/longtail-solana-sentinel/releases).
 
 SyntraSentinel is a **100% deterministic, zero-LLM pre-execution safety agent** for long-tail Solana DEX pools. Powered by **CoinGecko Onchain / GeckoTerminal Solana pool data**, it evaluates liquidity depth, constant-product AMM price impact, honeypot buy/sell asymmetry, FDV-to-liquidity distortion, wash-trading ratios, and pool freshness in milliseconds — exposing the exact same engine over **CLI**, **Solana Actions (Blinks v2.2)**, **HTTP/Dashboard**, and **Model Context Protocol (MCP)**.
@@ -52,7 +52,7 @@ export COINGECKO_API_TIER="pro"
 ## One-Click Deployment (Render / Docker)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AhaWissenschaft/longtail-solana-sentinel)
 
-- **Render Blueprint:** Includes [`render.yaml`](./render.yaml) (`healthCheckPath: /api/health`, automatic `$PORT` and `0.0.0.0` binding, Free Plan `$0`). Live instance: `https://longtail-solana-sentinel.onrender.com`. Hosted on Render Free Tier — first request after 15 minutes of inactivity may take ~30–60s to wake up.
+- **Legacy Render Blueprint:** [`render.yaml`](./render.yaml) is retained for reference. The Render endpoint is marked suspended above and is not the active deployment target. Do not treat it as a live service.
 - **Docker:**
   ```bash
   docker build -t syntra-sentinel .
