@@ -51,7 +51,7 @@ export COINGECKO_API_TIER="pro"
 ## One-Click Deployment (Render / Docker)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AhaWissenschaft/longtail-solana-sentinel)
 
-- **Render Blueprint:** Includes [`render.yaml`](./render.yaml) (`healthCheckPath: /api/health`, automatic `$PORT` and `0.0.0.0` binding, Free Plan `$0`). Live instance: `https://longtail-solana-sentinel.onrender.com`. Hosted on Render Free Tier — first request after 15 minutes of inactivity may take ~30–60s to wake up.
+- **Legacy Render Blueprint:** [`render.yaml`](./render.yaml) is retained for reference. The Render endpoint is marked suspended above and is not the active deployment target. Do not treat it as a live service.
 - **Docker:**
   ```bash
   docker build -t syntra-sentinel .
